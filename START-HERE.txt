@@ -1,40 +1,13 @@
-Gods Relief Foundation - Source handoff
+GODS RELIEF FOUNDATION - VERCEL EDITION
 
-Source revision: 6993398d00dc614000af0e7df1f89d0cbc7d94c4
-Includes the latest continuous hero animation: pulsing heart, orbiting programme
-cards, programme links, pause/resume controls and reduced-motion support.
+1. Extract the ZIP. Upload its CONTENTS to your GitHub repository root.
+2. Replace the old source files; do not keep the previous Cloudflare build files.
+3. In Vercel select Next.js, npm ci, npm run build, Node 24.x.
+4. Root Directory must contain package.json. Leave Output Directory default.
+5. Redeploy without the old build cache.
 
-Quick start
-1. Extract the Gods-Relief-Foundation folder.
-2. Install Node.js >=22.13.0 and npm.
-3. In that folder, run: npm ci
-4. Run: npm run dev
-5. Open the local URL printed by the development server (normally port 5173).
+The design and animation deploy without environment variables.
+To save form submissions, follow the Supabase section of README.md.
+Until connected, forms show an error and do not save data.
 
-Checks: node node_modules/typescript/bin/tsc --noEmit
-Build: npm run build
-Validation: node --experimental-strip-types tests/submission.test.mjs
-
-Key files
-- app/page.tsx: page content, programme selection and forms
-- components/hope-scene.tsx: interactive hero animation
-- app/refinements.css: animation and responsive styles
-- hooks/use-site-motion.ts: motion preference and scroll behaviour
-- app/api/submissions/route.ts: form endpoint
-- db/schema.ts and drizzle/: database schema and migrations
-
-Hosting and data
-This source currently targets Vinext and Cloudflare Workers with a D1 binding
-named DB. A deployment on another hosting account requires its own configuration,
-database provisioning and SQL migrations. The .openai/hosting.json file records
-the existing Site identity; it does not grant account access. The production
-site and database are not transferred by this ZIP. No credentials or database
-records are included. Clean extracts use the portable execution profile.
-
-The README's reference to replacing the demo identity predates the confirmed
-name Gods Relief Foundation. The source already uses the confirmed name.
-Programme information and photographs remain illustrative. Forms currently
-record demo submissions; no payments or outbound emails are connected.
-
-Included: tracked source, package lockfile, images, fonts, migrations and licences.
-Excluded: node_modules, build output, Git history, local state and secrets.
+README.md contains full setup, local development and verification details.

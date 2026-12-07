@@ -1,33 +1,123 @@
 # Gods Relief Foundation
 
-A demonstration NGO website for Gods Relief Foundation. Black, ice white and aurora green. React 19, Vinext, TypeScript, Cloudflare D1 and Drizzle.
+Standard Next.js source for deployment on Vercel. Includes the current design,
+continuous orbiting hero animation, responsive layouts, programme selection,
+FAQs, dialogs and forms. No Cloudflare Workers, D1, Vinext, Vite or ChatGPT
+hosting dependency remains in this project.
 
-## Working features
-- Responsive navigation, keyboard-operated programme tabs, FAQs, native accessible dialogs.
-- Volunteer, partnership, newsletter and naira pledge submissions persist in D1.
-- Shared server validation, same-origin checks, request length cap, honeypot, consent and pending/error/success states.
-- Self-hosted Manrope fonts and licensed photos. No tracking analytics, payment collection or outbound email.
+## Deploy to Vercel
 
-## Development
-`npm run dev` (managed environments use sites-preview).
-`node --experimental-strip-types tests/submission.test.mjs`
-`node node_modules/typescript/bin/tsc --noEmit`
-`npm run build`
+1. Extract this ZIP. Replace the old repository contents with the contents of
+   this folder. Do not just copy these files over the old Cloudflare project:
+   remove its old tracked files so old build tooling cannot be detected.
+   Keep your repository's `.git` directory if working in a local Git checkout.
+2. Ensure `package.json`, `package-lock.json`, `app/`, `public/`,
+   `next.config.ts` and `vercel.json` sit at the selected project root.
+   Upload extracted files to GitHub, not the ZIP itself.
+3. Import the GitHub repository into Vercel, or update the existing project:
+   - Framework preset: **Next.js**
+   - Root Directory: the folder containing `package.json`
+   - Build Command: `npm run build`
+   - Install Command: `npm ci`
+   - Output Directory: leave the override **disabled** (Next.js default)
+   - Node.js: see `engines.node` in `package.json`
+4. Deploy. For the first retry of an existing failed project, redeploy without
+   its previous build cache. Clear old Vite/Vinext build/output overrides.
 
-Schema is in db/schema.ts; append migrations through npm run db:generate. Hosting applies committed SQL migrations. Local and production databases are separate.
+The website builds and renders without environment variables. You do not need
+ChatGPT sign-in. Form storage requires the optional setup below. Until configured,
+submissions return a clear error and never report a fabricated success.
 
-## Content and launch
-The user approved a demo identity. Replace it with the real NGO name, verified contact details, registration, mission, programmes, safeguarding and privacy policies. Replace illustrative photos with approved organisation photographs if available. Connect a payment provider and email provider before offering payments or newsletters. Monthly pledges are records, never subscriptions. The current audience is owner-private. There is no public data-listing API or admin UI; submissions are managed through the hosting database. Before a public launch add operational spam/rate controls and decide retention and staff access.
+## Enable form storage with Supabase
 
-## Imagery
-Doug Linstedt, Children sitting on chairs inside classroom, Lagos Nigeria, Unsplash licence: https://unsplash.com/photos/children-sitting-on-chairs-inside-classroom-jEEYZsaxbH4
-Katerina Holmes, Smart kids studying with teacher in classroom, Pexels licence: https://www.pexels.com/photo/smart-kids-studying-with-teacher-in-classroom-5905921/
-Photos use responsive crops and are credited in the site. They are not claimed as the NGO's beneficiaries or programmes.
+1. Use your own Supabase project. Open its SQL Editor and run
+   `supabase/schema.sql`. Ensure the project's Data API is enabled.
+2. Add these server-side variables under Vercel project settings > Environment
+   Variables for the environments where forms should work:
+   - `SUPABASE_URL`: your project's HTTPS URL
+   - `SUPABASE_SECRET_KEY`: a server secret key
+   A legacy `SUPABASE_SERVICE_ROLE_KEY` is also supported instead of the new
+   secret key. Never use an anon/publishable key here, and never prefix either
+   secret variable with `NEXT_PUBLIC_`.
+3. Redeploy after adding or changing the environment variables.
+4. Submit test details in the website. Check `public.grf_submissions` in your
+   Supabase dashboard to confirm the stored record and reference ID.
 
-## Verification
-Production build and TypeScript passed. Fourteen validation cases passed. Browser-tested all four successful form submissions, programme switching and inherited volunteer interest, mobile menu, FAQ expansion, desktop and 390/768px embedded responsive viewports, and phone pledge dialog. D1 query confirmed persisted monthly amount and volunteer interest. Desktop visual review included hero, programmes, approach, involvement, FAQ and footer. Automated browser inspector was not run because this environment requires the provided browser control tool; manual browser review was used. No live payment or email delivery is claimed.
+For local use, copy `.env.example` to `.env.local` and fill in the values.
+The browser calls the same-origin `/api/submissions` route. Only the server
+uses the secret. Row-level security is enabled, with no direct browser access
+to records. The schema contains no public read policy.
 
-## Interface refinement
-Dark opening and footer, editorial programme layouts and aurora-green closing. Motion includes masked headlines, scroll-responsive imagery, a sliding programme selector, image crossfades, disclosure transitions and dialog feedback. The footer preference persists locally and system reduced-motion is respected. Content stays visible without animation. Scroll updates use passive listeners and one scheduled animation frame.
+This starts a new database. Existing Cloudflare D1 records are not exported or
+migrated. No credentials, personal records, environment files or cloud-account
+access are included in the ZIP. No Supabase project is provisioned by this code.
 
-Refinement verified with TypeScript, 14 validation cases, desktop and 390/768px browser review, keyboard programme switching, FAQ expansion, pause/resume and a successful newsletter demo submission.
+## Local development
+
+Install a Node version matching `package.json`, then run:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL printed by Next.js, normally http://localhost:3000.
+
+```sh
+npm test
+npm run typecheck
+npm run build
+npm start
+```
+
+## What changed from the previous source ZIP
+
+- Standard `next dev`, `next build` and `next start` scripts.
+- Minimal pinned dependencies and a freshly generated npm lockfile.
+- Vercel framework configuration and standard Next.js Node route.
+- Supabase HTTP persistence replaces Cloudflare D1 runtime bindings.
+- All assets and fonts remain local. The design and hero motion are preserved.
+- Removed unused component starter files, hosting helper scripts and connectors.
+
+Key files: `app/page.tsx` (website), `components/hope-scene.tsx` (hero),
+`app/refinements.css` (motion/layout), `hooks/use-site-motion.ts` (preferences),
+`lib/submission-handler.ts` (validated server persistence), and
+`supabase/schema.sql` (database setup).
+
+## Current product scope
+
+The organisation name is Gods Relief Foundation. Programme descriptions and
+photographs remain illustrative. These forms save demo volunteer applications,
+partnership enquiries, newsletter requests and pledges; they do not charge money,
+send email or create recurring payments. Review organisation details, privacy,
+retention, safeguarding and abuse controls before collecting real submissions.
+For a public campaign, apply appropriate rate limiting/bot protection to the form
+endpoint; the current honeypot and validation are not comprehensive rate limiting.
+
+## Image credits
+
+- Doug Linstedt, Lagos classroom: https://unsplash.com/photos/jEEYZsaxbH4
+- Katerina Holmes, mentoring: https://www.pexels.com/photo/5905921/
+
+Retain the in-site credits and the applicable Unsplash/Pexels licences.
+The photographs are not claimed to depict Gods Relief Foundation beneficiaries.
+
+## Reference documentation
+
+- https://nextjs.org/docs/app/getting-started/deploying
+- https://vercel.com/docs/frameworks/full-stack/nextjs
+- https://supabase.com/docs/guides/api/creating-routes
+- https://supabase.com/docs/guides/getting-started/api-keys
+
+## Verification of this package
+
+Verified using Node 24.22.3: clean `npm ci`, `npm test` (17 API-handler tests
+and 14 validation cases), `npm run typecheck`, and a standard Next.js production
+build. Production HTTP checks passed for the homepage, hero markup, four assets,
+eight JavaScript/CSS resources, missing-config response (503), malformed JSON
+(400), and cross-origin rejection (403). Run `node scripts/smoke-test.mjs` after
+building in a clean checkout without credentials to repeat the HTTP checks.
+
+Supabase persistence was tested with a controlled mock; no live Supabase project
+or credentials were provided. This ZIP has not been deployed to your Vercel
+account. Existing CSS, assets and animation components were preserved.
